@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Entry</title>
+    <style>
+        :root {
+            --primary: #2a9df4;
+            --secondary: #f4f7fa;
+            --text: #1f2a44;
+            --border: #d8e2ef;
+            --success: #d4edda;
+            --danger: #f8d7da;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(145deg, #eaf2ff 0%, #ffffff 100%);
+            color: var(--text);
+            margin: 0;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 14px 30px rgba(23, 47, 92, 0.08);
+            padding: 28px;
+        }
+
+        h1 { margin-top: 0; font-size: 1.8rem; margin-bottom: 18px; }
+
+        .alert { padding: 12px 14px; margin-bottom: 14px; border-radius: 8px; }
+        .alert-success { background: var(--success); color: #155724; }
+        .alert-error { background: var(--danger); color: #721c24; }
+
+        .customer-form {
+            display: grid;
+            gap: 16px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field-group label {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #3d4b66;
+        }
+
+        .field-group input {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.94rem;
+            background: #fff;
+            color: #1f2a44;
+        }
+
+        .field-group input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(42, 157, 244, 0.16);
+            border-color: var(--primary);
+        }
+
+        .form-action {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .form-action button {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform .16s ease, background .16s ease;
+        }
+
+        .form-action button:hover {
+            background: #007adf;
+            transform: translateY(-1px);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 24px;
+            background: #f8fbff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 7px 18px rgba(23, 47, 92, 0.07);
+        }
+
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+        }
+
+        thead {
+            background: #edf4ff;
+        }
+
+        th { font-weight: 700; font-size: 0.95rem; }
+
+        tbody tr:nth-child(odd) { background: #fff; }
+        tbody tr:nth-child(even) { background: #f8fbff; }
+
+        @media (max-width: 780px) {
+            .customer-form { grid-template-columns: 1fr; }
+            .form-action { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>{% if edit %}Edit Customer{% else %}Add Customer{% endif %}</h1>
+
+        {% if flashed_messages %}
+            {% for category, message in flashed_messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post" action="{% if edit %}{{ url_for('edit', customer_id=customer.id) }}{% else %}/{% endif %}" class="customer-form">
+            {% if edit %}
+            <div class="field-group">
+                <label for="employee_id">Employee ID (Read-only)</label>
+                <input type="text" id="employee_id" name="employee_id" value="{{ customer.employee_id }}" readonly style="background-color: #f5f5f5; cursor: not-allowed;">
+            </div>
+            {% endif %}
+
+            <div class="field-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" name="name" value="{% if edit %}{{ customer.name }}{% endif %}" required>
+            </div>
+
+            <div class="field-group">
+                <label for="company">Company</label>
+                <input type="text" id="company" name="company" value="{% if edit %}{{ customer.company }}{% endif %}" required>
+            </div>
+
+            <div class="field-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" value="{% if edit %}{{ customer.email }}{% endif %}" required>
+            </div>
+
+            <div class="field-group">
+                <label for="phone">Phone</label>
+                <input type="tel" id="phone" name="phone" value="{% if edit %}{{ customer.phone }}{% endif %}" required>
+            </div>
+
+            <div class="field-group">
+                <label for="address">Address</label>
+                <input type="text" id="address" name="address" value="{% if edit %}{{ customer.address }}{% endif %}" required>
+            </div>
+
+            <div class="field-group">
+                <label for="dob">Date of Birth</label>
+                <input type="date" id="dob" name="dob" value="{% if edit %}{{ customer.dob }}{% endif %}" required>
+            </div>
+
+            <div class="form-action">
+                <button type="submit">{% if edit %}Update Customer{% else %}Submit Customer{% endif %}</button>
+            </div>
+        </form>
+
+        <div class="view-list-link" style="margin-top: 20px;">
+            <a href="/customers" style="color:#2a9df4; font-weight: 600;">View all customers</a>
+        </div>
+    </div>
+</body>
+</html>

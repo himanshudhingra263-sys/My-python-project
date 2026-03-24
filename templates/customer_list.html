@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer List</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f7fb; margin: 0; padding: 24px; }
+        .container { max-width: 1000px; margin: 0 auto; background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 16px 28px rgba(31, 46, 96, 0.08); }
+        h1 { margin-top: 0; }
+        .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px; }
+        input { width: 100%; padding: 10px; border: 1px solid #cbd6e2; border-radius: 8px; }
+        button { background: #2a9df4; color: #fff; border: none; border-radius: 8px; padding: 10px 16px; font-weight: 600; cursor: pointer; }
+        button:hover { background: #1f86db; }
+        table { width: 100%; border-collapse: collapse; margin-top: 18px; }
+        th, td { border-bottom: 1px solid #e2e9f3; padding: 10px; text-align: left; }
+        th { background: #f2f6fb; }
+        tr:hover { background: #f7faff; }
+        .top-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        .top-actions a { color: #2a9df4; text-decoration: none; font-weight: 600; }
+        .action-icons { display: flex; gap: 10px; }
+        .action-icons a, .action-icons button { text-decoration: none; font-size: 1.2rem; padding: 5px; border-radius: 4px; transition: background-color 0.2s; border: none; background: none; cursor: pointer; }
+        .edit-icon { color: #2a9df4; }
+        .edit-icon:hover { background-color: #e3f2fd; }
+        .delete-icon { color: #dc3545; }
+        .delete-icon:hover { background-color: #f8d7da; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="top-actions">
+            <h1>Customer Directory</h1>
+            <a href="/">Add New Customer</a>
+        </div>
+
+        <form method="get" action="/customers" class="filters">
+            <input type="text" name="employee_id" placeholder="Filter by employee ID" value="{{ employee_id }}" />
+            <input type="text" name="name" placeholder="Filter by name" value="{{ name }}" />
+            <input type="text" name="company" placeholder="Filter by company" value="{{ company }}" />
+            <input type="text" name="email" placeholder="Filter by email" value="{{ email }}" />
+            <button type="submit">Apply Filters</button>
+        </form>
+
+        <table>
+            <thead>
+                <tr><th>Employee ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Company</th><th>Address</th><th>Date of Birth</th><th>Created At</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for c in customers %}
+                <tr>
+                    <td>{{ c['employee_id'] }}</td>
+                    <td>{{ c['name'] }}</td>
+                    <td>{{ c['email'] }}</td>
+                    <td>{{ c['phone'] }}</td>
+                    <td>{{ c['company'] }}</td>
+                    <td>{{ c['address'] }}</td>
+                    <td>{{ c['dob'] }}</td>
+                    <td>{{ c['created_at'] }}</td>
+                    <td>
+                        <div class="action-icons">
+                            <a href="{{ url_for('edit', customer_id=c['id']) }}" class="edit-icon" title="Edit">✏️</a>
+                            <form method="post" action="{{ url_for('delete', customer_id=c['id']) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this customer?')">
+                                <button type="submit" class="delete-icon" title="Delete" style="background: none; border: none; cursor: pointer; font-size: 1.2rem;">🗑️</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="9" style="text-align:center; padding:16px;">No records found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
